@@ -36,7 +36,7 @@ With a non-local endpoint the transcript text is sent to that host, and the wind
 
 This repository contains source only. No binaries are committed.
 
-Requirements: Windows, the Rust toolchain (MSVC target) and network access, because the Foundry Local SDK fetches its native DLLs at build time.
+Requirements: Windows, the Rust toolchain (MSVC target), Visual Studio Build Tools with the C++ workload (MSVC linker + Windows SDK), and network access, because the Foundry Local SDK fetches its native DLLs at build time. `scripts\build-local.ps1` builds and installs to `%LOCALAPPDATA%\Programs\MyNoteTaker`.
 
 ```powershell
 $env:FOUNDRY_LOCAL_RUNTIME_VERSION = '2.1.0'
