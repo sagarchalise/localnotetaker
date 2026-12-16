@@ -2,8 +2,8 @@
 #   %LOCALAPPDATA%\Programs\MyNoteTaker\MyNoteTaker.exe (same place installer\install.ps1 uses)
 # The shortcut never points into target\, so cargo clean or a new build can't break it.
 # Run after any change: powershell -ExecutionPolicy Bypass -File scripts\build-local.ps1
-# Uses the normal MSVC toolchain when installed (VS Build Tools, C++ workload); otherwise the xwin SDK in .tools
-# with LLVM (clang-cl) and lld-link (winget install LLVM.LLVM).
+# Needs Visual Studio Build Tools with the C++ workload (MSVC + Windows SDK), the same toolchain CI uses:
+#   winget install Microsoft.VisualStudio.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -15,20 +15,7 @@ $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
 $hasMsvc = (Get-Command link.exe -ErrorAction SilentlyContinue) -or ((Test-Path $vswhere) -and
   (& $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath))
 if (-not $hasMsvc) {
-  $splat = Join-Path $root '.tools\xwin-splat'
-  $llvm = 'C:\Program Files\LLVM\bin'
-  if (-not (Test-Path $splat) -or -not (Test-Path $llvm)) {
-    throw "No MSVC linker found, and .tools\xwin-splat or LLVM is missing."
-  }
-  $env:PATH = "$llvm;$root\.tools\bin;$env:PATH"
-  $env:LIB = "$splat\crt\lib\x86_64;$splat\sdk\lib\ucrt\x86_64;$splat\sdk\lib\um\x86_64"
-  $inc = "/imsvc $splat\crt\include /imsvc $splat\sdk\include\ucrt /imsvc $splat\sdk\include\um /imsvc $splat\sdk\include\shared"
-  $env:CC_x86_64_pc_windows_msvc = 'clang-cl'
-  $env:CXX_x86_64_pc_windows_msvc = 'clang-cl'
-  $env:AR_x86_64_pc_windows_msvc = 'llvm-lib'
-  $env:CFLAGS_x86_64_pc_windows_msvc = $inc
-  $env:CXXFLAGS_x86_64_pc_windows_msvc = $inc
-  $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER = 'lld-link'
+  throw "MSVC not found. Install Visual Studio Build Tools with the C++ workload (see the top of this script)."
 }
 
 # A running copy locks the exe, and killing it could cut off a recording in progress.
